@@ -1,0 +1,15 @@
+/build/
+/obj-*/
+
+/debian/.debhelper/
+/debian/debhelper-build-stamp
+/debian/files
+/debian/*.debhelper.log
+/debian/*.substvars
+/debian/gstreamer1.0-geostream/
+/debian/gstreamer1.0-geostream-dbgsym/
+
+/*.deb
+/*.ddeb
+/*.buildinfo
+/*.changes

@@ -1,0 +1,30 @@
+Source: geostream
+Section: video
+Priority: optional
+Maintainer: Harri Makelin <hmakelin@protonmail.com>
+Rules-Requires-Root: no
+Build-Depends:
+ debhelper-compat (= 13),
+ libgdal-dev,
+ libglib2.0-dev,
+ libgstreamer-plugins-base1.0-dev,
+ libgstreamer1.0-dev,
+ libonnxruntime-dev,
+ libopencv-dev,
+ meson,
+ ninja-build,
+ pkgconf
+Standards-Version: 4.7.0
+
+Package: gstreamer1.0-geostream
+Architecture: linux-any
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends}
+Description: geospatial processing plugin for GStreamer
+ This package installs the GeoStream GStreamer plugin collection.
+ .
+ It provides elements for geometry conversion and reprojection, local raster
+ querying and reprojection, camera footprints, raster sampling, and conversion
+ between supported MAVLink messages and geospatial points, and MatchAnything
+ based visual georeferencing.

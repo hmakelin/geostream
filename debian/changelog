@@ -1,0 +1,7 @@
+geostream (1.0.0) unstable; urgency=medium
+
+  * Initial 1.0.0 release of the GeoStream GStreamer plugin collection.
+  * Provide geospatial geometry conversion, raster querying and reprojection,
+    camera footprints, raster sampling, and MAVLink/geometry conversion.
+
+ -- Harri Makelin <hmakelin@protonmail.com>  Mon, 30 Nov 2026 12:59:35 +0000

@@ -1,0 +1,6 @@
+Tests: gst-inspect
+Depends:
+ @,
+ gstreamer1.0-tools
+Restrictions: superficial
+Test-Command: gst-inspect-1.0 geoquerysrc && gst-inspect-1.0 georasterquery && gst-inspect-1.0 mav2geo && gst-inspect-1.0 geo2mav && gst-inspect-1.0 geoconvert && gst-inspect-1.0 georastersample && gst-inspect-1.0 geowarp && gst-inspect-1.0 geocamerafootprint
