@@ -63,7 +63,25 @@ GST_PLUGIN_PATH="$PWD/build/src" gst-launch-1.0 \
 ### Debian Packaging
 
 The repository includes a `debian/` directory for building the
-`gstreamer1.0-geostream` package. Install the packaging and build prerequisites:
+`gstreamer1.0-geostream` package. To build packages for amd64 and arm64 using
+Docker, run from the `geostream/` directory:
+
+```sh
+sh docker/build-debs.sh
+```
+
+The first run builds a Debian Trixie builder image. The resulting `.deb` files
+are written to `dist/deb/`. The arm64 package is cross-compiled, so its tests
+are skipped; the amd64 package tests run normally. On an arm64 host, Docker
+must be configured to run amd64 images.
+
+To choose a different output directory:
+
+```sh
+sh docker/build-debs.sh /path/to/output
+```
+
+To build a package directly, install the packaging and build prerequisites:
 
 ```sh
 sudo apt install build-essential debhelper devscripts dpkg-dev meson ninja-build \

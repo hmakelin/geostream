@@ -1,5 +1,6 @@
 /build/
 /obj-*/
+/dist/
 
 /debian/.debhelper/
 /debian/debhelper-build-stamp
