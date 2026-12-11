@@ -88,9 +88,7 @@ GstBuffer* raster_buffer(const cv::Mat& image, guint64 id, bool native, bool dem
         "crs", G_TYPE_STRING, "EPSG:3857",
         "west", G_TYPE_DOUBLE, 0.0, "south", G_TYPE_DOUBLE, 0.0,
         "east", G_TYPE_DOUBLE, 640.0, "north", G_TYPE_DOUBLE, 480.0,
-        "request-id", G_TYPE_UINT64, id,
-        "elevation-units", G_TYPE_STRING, "metres",
-        "vertical-datum", G_TYPE_STRING, "test-datum", nullptr);
+        "request-id", G_TYPE_UINT64, id, nullptr);
   }
   return buffer;
 }
@@ -136,9 +134,8 @@ void pipeline_test(bool native, bool no_match, bool mismatch) {
     return;
   }
   GError* error = nullptr;
-  const char* dem_caps = native
-      ? "application/x-georaster,datatype=f32,bands=1,layout=pixel-interleaved,width=640,height=480"
-      : "application/x-geodem,format=F32LE,width=640,height=480";
+  const char* dem_caps =
+      "application/x-georaster,datatype=f32,bands=1,layout=pixel-interleaved,width=640,height=480";
   gchar* desc = g_strdup_printf(
       "appsrc name=q format=time caps=video/x-raw,format=GRAY8,width=640,height=480,framerate=5/1 ! m.query "
       "appsrc name=o format=time caps=video/x-raw,format=GRAY8,width=640,height=480,framerate=5/1 ! m.ortho "
@@ -168,7 +165,7 @@ void pipeline_test(bool native, bool no_match, bool mismatch) {
   cv::Mat elevation(480, 640, CV_32FC1, cv::Scalar(100));
   g_assert_cmpint(gst_app_src_push_buffer(q, raster_buffer(image, 0, false, false)), ==, GST_FLOW_OK);
   g_assert_cmpint(gst_app_src_push_buffer(o, raster_buffer(image, 42, native, false)), ==, GST_FLOW_OK);
-  g_assert_cmpint(gst_app_src_push_buffer(d, raster_buffer(elevation, mismatch ? 43 : 42, native, true)), ==, GST_FLOW_OK);
+  g_assert_cmpint(gst_app_src_push_buffer(d, raster_buffer(elevation, mismatch ? 43 : 42, true, true)), ==, GST_FLOW_OK);
   for (auto* source : {q, o, d}) gst_app_src_end_of_stream(source);
   GstSample* visual = gst_app_sink_try_pull_sample(viz, mismatch ? 5 * GST_SECOND : 90 * GST_SECOND);
   GstSample* result = gst_app_sink_try_pull_sample(out, mismatch ? 0 : 90 * GST_SECOND);
@@ -233,7 +230,7 @@ void test_contract() {
   GstPad* dem = gst_element_get_static_pad(element, "dem");
   caps = gst_pad_query_caps(dem, nullptr);
   expected = gst_caps_from_string(
-      "application/x-geodem,format=F32LE,width=640,height=480");
+      "application/x-georaster,datatype=f32,bands=1,layout=pixel-interleaved,width=640,height=480");
   g_assert_true(gst_caps_is_subset(expected, caps));
   gst_caps_unref(expected);
   gst_caps_unref(caps);

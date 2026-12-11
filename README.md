@@ -142,11 +142,8 @@ datum. Nodata and non-finite terrain samples are excluded.
 
 For custom buffer producers, reference images may instead carry
 `GstGeoReferenceMeta` with `crs=EPSG:3857`, double-valued `west`, `south`,
-`east`, and `north` bounds, and an optional uint64 `request-id`. The
-corresponding DEM caps are `application/x-geodem,format=F32LE,width=...,height=...`;
-its custom metadata must also declare `elevation-units=metres` and a nonempty
-`vertical-datum`. Prefer `GeoRasterMeta` and `application/x-georaster` for
-new pipelines.
+`east`, and `north` bounds, and an optional uint64 `request-id`. DEM inputs
+must use `application/x-georaster` and carry `GeoRasterMeta`.
 
 Frames are paired by running time (`sync-tolerance-ms`); reference timestamps
 and query IDs must match. Each `georasterquery` instance assigns its own

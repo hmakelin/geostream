@@ -151,25 +151,12 @@ cv::Mat read_dem(GstAggregatorPad* pad, GstBuffer* buffer) {
   if (caps) gst_caps_unref(caps);
   if (!valid || width < 1 || height < 1 ||
       gst_buffer_get_size(buffer) != static_cast<gsize>(width) * height * sizeof(float)) {
-    throw std::invalid_argument("DEM must be tightly packed F32LE matching negotiated dimensions");
+    throw std::invalid_argument("DEM must be tightly packed f32 matching negotiated dimensions");
   }
-  if (!gst_buffer_get_geo_raster_meta(buffer)) {
-    const auto* fields = geo(buffer);
-    const char* units = gst_structure_get_string(fields, "elevation-units");
-    const char* datum = gst_structure_get_string(fields, "vertical-datum");
-    if (!units || std::strcmp(units, "metres") || !datum || !*datum)
-      throw std::invalid_argument("DEM metadata requires elevation-units=metres and vertical-datum");
-  }
+  if (!gst_buffer_get_geo_raster_meta(buffer))
+    throw std::invalid_argument("DEM requires GeoRasterMeta");
   cv::Mat result(height, width, CV_32FC1);
   gst_buffer_extract(buffer, 0, result.data, gst_buffer_get_size(buffer));
-  for (int row = 0; row < height; ++row) {
-    for (int col = 0; col < width; ++col) {
-      guint32 bits;
-      std::memcpy(&bits, &result.at<float>(row, col), 4);
-      if (!gst_buffer_get_geo_raster_meta(buffer)) bits = GUINT32_FROM_LE(bits);
-      std::memcpy(&result.at<float>(row, col), &bits, 4);
-    }
-  }
   return result;
 }
 
@@ -213,7 +200,6 @@ static GstStaticPadTemplate ortho_template = GST_STATIC_PAD_TEMPLATE(
     "ortho", GST_PAD_SINK, GST_PAD_ALWAYS, GST_STATIC_CAPS(GRAY_CAPS));
 static GstStaticPadTemplate dem_template = GST_STATIC_PAD_TEMPLATE(
     "dem", GST_PAD_SINK, GST_PAD_ALWAYS, GST_STATIC_CAPS(
-    "application/x-geodem,format=F32LE,width=(int)[1,8192],height=(int)[1,8192];"
     "application/x-georaster,datatype=f32,bands=(int)1,layout=pixel-interleaved,width=(int)[1,8192],height=(int)[1,8192]"));
 static GstStaticPadTemplate result_template = GST_STATIC_PAD_TEMPLATE(
     "src", GST_PAD_SRC, GST_PAD_ALWAYS, GST_STATIC_CAPS("application/x-wkb,crs=(string)EPSG:4326"));
